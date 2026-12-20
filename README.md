@@ -1,129 +1,73 @@
-# Capital Bikeshare hourly demand
+# When do people rent bikes?
 
-This project audits the hourly data, compares demand by time, weather and rider group, and exports
-ten features for retrospective analysis.
+On workdays, registered riders made nearly three times as many rentals at 8 a.m. as they did at noon. On weekends and holidays, casual riders were busiest at 2 p.m.
 
-## Dataset
+I used Python and pandas to explore how Capital Bikeshare rentals varied by time of day, rider type and weather in 2011 and 2012. The [notebook](bike_sharing_eda.ipynb) includes the charts, code and all 10 observations. You can view the results on GitHub without installing anything.
 
-Each row is one recorded hour of system-wide bike rentals in Capital Bikeshare, 2011–2012.
-The counts describe casual and registered users; their sum is total rentals. The data link hourly
-demand to time and weather. `instant` is a record ID; `dteday` and `hr` give the hourly key.
-`yr`, `mnth`, `weekday`, `season`, `holiday` and `workingday` are calendar codes. Season is
-kept as a code because the catalog and archive documentation disagree on its labels.
-`weathersit` ranges from 1 (clear/few clouds) to 4 (severe conditions). `temp`, `atemp`, `hum`
-and `windspeed` are normalized air temperature, apparent temperature, relative humidity and wind speed.
+## What I found
 
-Fanaee-T, H. (2013). *Bike Sharing* [Dataset]. UCI Machine Learning Repository.
-[DOI](https://doi.org/10.24432/C5W894) · [Source archive](https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip) ·
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The original archive member `hour.csv` is byte-for-byte unchanged. The derived CSV applies the
-cleaning and feature definitions below.
+| Question | Answer | Where to look |
+| --- | --- | --- |
+| Who rented the most bikes? | Registered riders accounted for 81.2% of all rentals. | Table 1 |
+| How busy was a typical hour? | The median was 142 rentals. The busiest hour had 977. | Table 1 and Figure 1 |
+| How did the daily patterns differ? | On workdays, registered riders averaged 454.7 rentals at 8 a.m. and 159.5 at noon. On weekends and holidays, casual rentals peaked at an average of 139.6 at 2 p.m. | Figure 2 |
+| How did rentals vary with weather? | The median was 159 rentals per hour in clear or partly cloudy weather and 63 in light rain or snow. | Table 3 |
+| How much did rentals grow? | Average rentals per recorded hour rose from 143.8 in 2011 to 234.7 in 2012, an increase of 63.2%. | Table 4 |
 
-No CSV was supplied in the workspace. The instructor-listed Online Retail II CSV was listed
-at 94.9 MB before feature engineering. UCI Bike Sharing was selected as the assignment
-allows other datasets and both Bike Sharing files fit easily within the public upload limit.
-[Size of the instructor-listed retail CSV](https://huggingface.co/datasets/attik/Online-Retail-II-UCI/blob/main/online_retail_II.csv)
+## About the data
 
-## Files and reproducibility
+Each row in [hour.csv](hour.csv) covers one recorded hour across the entire bike-share system. The date and hour are stored in `dteday` and `hr`. The two rider counts, `casual` and `registered`, add up to the total rentals, `cnt`. The other columns describe the calendar and weather.
 
-| File | Purpose |
+I chose this dataset because it lets me compare both rider groups under the same conditions. The original CSV has **17,379 rows and 17 columns**. The [processed CSV](bike_sharing_processed.csv) keeps all 17,379 rows and adds 10 columns, bringing the total to **27**.
+
+The original file comes from Hadi Fanaee-T's [Bike Sharing dataset](https://doi.org/10.24432/C5W894), published by UCI in 2013 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). UCI lists 17,389 records. I used the count from the downloaded CSV.
+
+## How I checked and cleaned the data
+
+- I checked for blank cells, duplicate hours and incorrect rental totals. All three checks passed.
+- All 22 readings of 0% humidity fell on March 10, 2011. I marked those readings as missing because they looked unreliable. I kept the rental counts for those hours.
+- I checked unusually high rental counts and kept them when the two rider counts added up correctly.
+- Some hours were missing from the file. To compare 8 a.m. today with 8 a.m. yesterday, I matched dates and times. If yesterday's record was missing, I left the comparison blank.
+
+## The 10 columns I added
+
+| Column | How it works and why it helps |
 | --- | --- |
-| `bike_sharing_eda.ipynb` | Executed notebook with audit tables, plots and observations |
-| `hour.csv` | Original UCI hourly CSV, 1,156,736 bytes |
-| `bike_sharing_processed.csv` | Cleaned records and ten new fields |
-| `requirements.txt` | Versions used for verification |
+| `timestamp` | Combines the date and hour so each record has an exact time for comparisons. |
+| `day_type` | Groups days into workdays, weekends and holidays. Holidays take priority. |
+| `commute_window` | Marks workday hours starting at 7–9 a.m. or 4–7 p.m. as morning or evening commute periods. All other hours are grouped together. |
+| `feels_like_gap_c` | Shows how much warmer or cooler it felt than the air temperature. In °C, the difference is `(66 × atemp − 16) − (47 × temp − 8)`. |
+| `humid_80plus` | Flags hours with at least 80% humidity. Missing readings stay blank. |
+| `casual_share` | Divides casual rentals by total rentals to show the share made by casual riders. A zero total leaves this blank. |
+| `rentals_lag_24h` | Looks up rentals at the same hour the day before. |
+| `rentals_lag_168h` | Looks up rentals at the same hour one week earlier, matching the weekday too. |
+| `prior_24h_mean` | Gives the average hourly rentals over the previous 24 hours when at least 18 hours have records. |
+| `change_vs_24h` | Subtracts yesterday's same-hour count from today's count. A positive value means rentals increased. |
 
-From the repository directory, run these commands with Python 3.14.
+## How to run it
 
-```console
+I used Python 3.14. Download or clone the repository, open the folder in VS Code and run these commands in the terminal.
+
+```sh
 python -m venv .venv
 ```
 
-Activate with `.venv\Scripts\Activate.ps1` on PowerShell or `source .venv/bin/activate` on Bash.
+Activate the environment with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash. Then install the packages listed in [requirements.txt](requirements.txt).
 
-```console
+```sh
 python -m pip install -r requirements.txt
+```
+
+Open [bike_sharing_eda.ipynb](bike_sharing_eda.ipynb) in VS Code with the Jupyter extension, select the `.venv` kernel and click **Run All**. The last cell writes the processed CSV and reads it back to check the results.
+
+You can also run the whole notebook from the terminal.
+
+```sh
 python -m nbconvert --to notebook --execute --inplace bike_sharing_eda.ipynb
 ```
 
-## Method and decisions
+## What the results tell us
 
-Parse dates and represent nominal codes as categories in memory. Audit the date against the
-year, month and weekday codes, check working-day logic, verify unique hourly keys, and reconcile
-registered plus casual rentals against the total. Preserve source codes in the CSV. Whitespace
-and category spelling checks have limited scope here because all categories are numeric codes.
+A single hourly average hides the different schedules of casual and registered riders. The new columns make it easier to compare similar hours across days and weeks and see when the rider mix changes.
 
-Treat reported zero humidity as suspect because all zero readings occur on one calendar day.
-This is a conservative assumption, recorded as missing without imputation. Retain valid zero
-wind speeds and user counts. The IQR rule flags unusual values for inspection. Preserve every
-rental count, including valid high-demand hours. Missing hourly keys are diagnosed against a
-complete hourly grid. The grid is used for lag calculations only, since an unreported hour has
-unknown demand.
-
-The downloaded archive member has 17,379 rows. The UCI catalog lists 17,389 instances.
-The dimensions here come from the downloaded file.
-The raw file has no missing cells or duplicate records. Cleaning adds 22 missing humidity cells.
-The analysis summarizes numerical and categorical variables, compares demand distributions and
-weather classes, then uses stratified hourly profiles and Spearman correlations.
-
-### Quantified observations
-
-1. Table 1 and Figure 1. Mean hourly rentals were 189.5, versus a median of 142. The distribution has a long upper tail.
-2. Table 1. The 95th percentile of hourly demand was 563 rentals, and the maximum was 977.
-3. Table 1. Registered riders accounted for 81.2% of all observed rentals.
-4. Table 3 and Figure 1. Median demand was 159 in weather class 1 versus 63 in class 3.
-5. Table 3. Severe weather class 4 covers only 3 hours, so its median rests on very little evidence.
-6. Table 4. Average hourly demand was 143.8 in 2011 and 234.7 in 2012, a 63.2% increase.
-7. Figure 2. On workdays, registered demand at 08:00 averaged 454.7 rentals, versus 159.5 at noon.
-8. Figure 2. On nonworkdays, casual demand peaked at 14:00 at 139.6 rentals per recorded hour.
-9. Figure 3. Temperature had a Spearman correlation of 0.57 with casual demand and 0.37 with registered demand.
-10. Figure 3. Humidity and total rentals had a Spearman correlation of -0.36, calculated from hours with nonmissing humidity.
-
-These are descriptive associations. The correlation between total rentals and either component also reflects their arithmetic relationship.
-
-## Feature definitions
-
-| Feature | Inputs and rule | Practical purpose |
-| --- | --- | --- |
-| timestamp | dteday + hr hours, in the source clock | Align observations to hourly joins |
-| day_type | Holiday takes precedence; otherwise workingday selects Workday or Weekend | Separate holiday from ordinary weekend demand |
-| commute_window | On working days, 07–09 is Morning and 16–19 is Evening, inclusive; otherwise Other | Isolate operational peak windows |
-| feels_like_gap_c | (66 × atemp − 16) − (47 × temp − 8), degrees Celsius | Measure how different the apparent temperature feels |
-| humid_80plus | Cleaned hum ≥ 0.80; missing humidity stays missing | Identify very humid hours using a fixed descriptive threshold |
-| casual_share | casual ÷ cnt when cnt > 0 | Describe rider mix independently of demand volume |
-| rentals_lag_24h | cnt at timestamp − 24 hours | Compare with the prior day's same hour |
-| rentals_lag_168h | cnt at timestamp − 168 hours | Compare with the prior week's same hour |
-| prior_24h_mean | Mean cnt from t−24h through t−1h, with at least 18 of 24 observations | Measure recent demand level despite limited gaps |
-| change_vs_24h | cnt − rentals_lag_24h | Identify deviations from the previous day's same hour |
-
-The current-hour counts and observed weather are retrospective. Forecasting just before an hour
-starts would require excluding current-hour outcome features and using weather forecasts or
-available observations. Historical demand features would also require timely reporting.
-
-## Dimensions and verification
-
-```text
-Raw: 17,379 rows × 17 columns
-Cleaned: 17,379 rows × 17 columns
-Processed: 17,379 rows × 27 columns
-CSV round trip passed (2,915,164 bytes).
-Original SHA-256: e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f
-```
-
-## Limitations and conclusion
-
-This analysis describes one bike-share system over two historical years. Missing hours
-could reflect recording gaps or operating conditions. The timestamps have no explicit time-zone
-offset. Weather classes are unevenly represented and year comparisons can reflect changes in the
-system, calendar or weather. Season codes are preserved because the source descriptions differ.
-The data contain no station-level, trip-level or rider-level detail. The results describe
-associations in the observed hours and cannot establish causal effects.
-
-The demand profiles show a strong workday morning peak among registered riders and a separate
-nonworkday afternoon peak among casual riders. Use the engineered fields to compare time
-windows, rider mix, apparent temperature and recent demand while keeping the gaps explicit.
-
-## Submission
-
-Inpulse requires a public GitHub repository named exactly `USN_SECTION`, with the student's
-actual values substituted. The public repository uses the confirmed name [4SF25CI007_3C_Assessment](https://github.com/AdarshShet6/4SF25CI007_3C_Assessment).
+The data covers one system over two years. Only three hours had severe weather, so that group is too small for a reliable comparison. The patterns show when rentals changed, but they can't tell us whether weather or other factors caused those changes.
