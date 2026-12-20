@@ -4,12 +4,12 @@ I used measurements from Palmer Archipelago penguins to compare body size across
 
 ## Files
 
-- [Notebook](penguins_eda.ipynb) with cleaning, charts, 10 findings and feature checks
+- [Notebook](penguins_eda.ipynb) with cleaning, charts, 11 findings and feature checks
 - [Original CSV](penguins_raw.csv) with 344 rows and 17 columns
 - [Processed CSV](penguins_processed.csv) with 342 rows and 27 columns
 - [Requirements](requirements.txt) for running the notebook
 
-Each original row records one penguin. I removed two rows with no body measurements and filled unknown sex with the label UNKNOWN. Unavailable isotope values and blank comments stayed blank. [Palmer Penguins dataset and documentation](https://allisonhorst.r-universe.dev/palmerpenguins/doc/manual.html)
+Each original row records one penguin. I removed two rows with no body measurements and labelled the nine remaining missing sex entries UNKNOWN. The raw file uses about 82 KB in pandas. I found no exact duplicates or repeated penguin IDs within a study. Unavailable isotope values and blank comments stayed blank. [Palmer Penguins dataset and documentation](https://allisonhorst.r-universe.dev/palmerpenguins/doc/manual.html)
 
 ## What I found
 
