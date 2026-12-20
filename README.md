@@ -2,17 +2,17 @@
 
 On workdays, registered riders made nearly three times as many rentals at 8 a.m. as they did at noon. On weekends and holidays, casual riders were busiest at 2 p.m.
 
-I used Python and pandas to explore how Capital Bikeshare rentals varied by time of day, rider type and weather in 2011 and 2012. The [notebook](bike_sharing_eda.ipynb) includes the charts, code and all 10 observations. You can view the results on GitHub without installing anything.
+I used Python and pandas to explore how Capital Bikeshare rentals varied by time of day, rider type and weather in 2011 and 2012. You can [view the charts, tables and all 10 observations in the notebook](bike_sharing_eda.ipynb) directly on GitHub.
 
 ## What I found
 
-| Question | Answer | Where to look |
-| --- | --- | --- |
-| Who rented the most bikes? | Registered riders accounted for 81.2% of all rentals. | Table 1 |
-| How busy was a typical hour? | The median was 142 rentals. The busiest hour had 977. | Table 1 and Figure 1 |
-| How did the daily patterns differ? | On workdays, registered riders averaged 454.7 rentals at 8 a.m. and 159.5 at noon. On weekends and holidays, casual rentals peaked at an average of 139.6 at 2 p.m. | Figure 2 |
-| How did rentals vary with weather? | The median was 159 rentals per hour in clear or partly cloudy weather and 63 in light rain or snow. | Table 3 |
-| How much did rentals grow? | Average rentals per recorded hour rose from 143.8 in 2011 to 234.7 in 2012, an increase of 63.2%. | Table 4 |
+| Question | Answer |
+| --- | --- |
+| Who rented the most bikes? | Registered riders accounted for 81.2% of all rentals. |
+| How busy was a typical hour? | The median was 142 rentals. The busiest hour had 977. |
+| How did the daily patterns differ? | On workdays, registered riders averaged 454.7 rentals at 8 a.m. and 159.5 at noon. On weekends and holidays, casual rentals peaked at an average of 139.6 at 2 p.m. |
+| How did rentals vary with weather? | The median was 159 rentals per hour in clear or partly cloudy weather and 63 in light rain or snow. |
+| How much did rentals grow? | Average rentals per recorded hour rose from 143.8 in 2011 to 234.7 in 2012, an increase of 63.2%. |
 
 ## About the data
 
