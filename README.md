@@ -27,22 +27,22 @@ The original file comes from Hadi Fanaee-T's [Bike Sharing dataset](https://doi.
 - I checked for blank cells, duplicate hours and incorrect rental totals. All three checks passed.
 - All 22 readings of 0% humidity fell on March 10, 2011. I marked those readings as missing because they looked unreliable. I kept the rental counts for those hours.
 - I checked unusually high rental counts and kept them when the two rider counts added up correctly.
-- Some hours were missing from the file. To compare 8 a.m. today with 8 a.m. yesterday, I matched dates and times. If yesterday's record was missing, I left the comparison blank.
+- The file has 165 missing hours. I counted the hours recorded each day so incomplete days are easy to identify.
 
 ## The 10 columns I added
 
-| Column | How it works and why it helps |
+| Feature | Calculation and purpose |
 | --- | --- |
-| `timestamp` | Combines the date and hour so each record has an exact time for comparisons. |
-| `day_type` | Groups days into workdays, weekends and holidays. Holidays take priority. |
-| `commute_window` | Marks workday hours starting at 7–9 a.m. or 4–7 p.m. as morning or evening commute periods. All other hours are grouped together. |
-| `feels_like_gap_c` | Shows how much warmer or cooler it felt than the air temperature. In °C, the difference is `(66 × atemp − 16) − (47 × temp − 8)`. |
-| `humid_80plus` | Flags hours with at least 80% humidity. Missing readings stay blank. |
-| `casual_share` | Divides casual rentals by total rentals to show the share made by casual riders. A zero total leaves this blank. |
-| `rentals_lag_24h` | Looks up rentals at the same hour the day before. |
-| `rentals_lag_168h` | Looks up rentals at the same hour one week earlier, matching the weekday too. |
-| `prior_24h_mean` | Gives the average hourly rentals over the previous 24 hours when at least 18 hours have records. |
-| `change_vs_24h` | Subtracts yesterday's same-hour count from today's count. A positive value means rentals increased. |
+| `day_type` | Use workingday and holiday to separate workdays, weekends and holidays. |
+| `commute_window` | Group workday hours starting at 7–9 a.m. and 4–7 p.m. to compare morning and evening demand. |
+| `temp_c` | Convert the UCI temperature scale to degrees Celsius using 47 × temp − 8. |
+| `feels_like_gap_c` | Subtract temp_c from (66 × atemp − 16) to see how much warmer or cooler it felt. |
+| `humid_80plus` | Mark humidity of 80% or more as high. Leave missing readings blank. |
+| `casual_pct` | Divide casual rentals by total rentals and multiply by 100 to compare rider mix. Leave zero totals blank. |
+| `busy_hour` | Flag counts above the third quartile (281 rentals) to identify busy hours. |
+| `daily_rentals` | Add recorded rentals by date to compare daily totals. |
+| `recorded_hours` | Count records by date to spot incomplete days before comparing totals. |
+| `usual_rentals` | Average rentals by hour and day type to compare each hour with similar periods. |
 
 ## How to run it
 
@@ -68,6 +68,6 @@ python -m nbconvert --to notebook --execute --inplace bike_sharing_eda.ipynb
 
 ## What the results tell us
 
-A single hourly average hides the different schedules of casual and registered riders. The new columns make it easier to compare similar hours across days and weeks and see when the rider mix changes.
+A single hourly average hides the different schedules of casual and registered riders. The new columns make it easier to compare similar hours on workdays, weekends and holidays and see when the rider mix changes.
 
 The data covers one system over two years. Only three hours had severe weather, so that group is too small for a reliable comparison. The patterns show when rentals changed, but they can't tell us whether weather or other factors caused those changes.
